@@ -7,7 +7,7 @@ on:
       - "src/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/build-apk.yml"
+      - ".github/workflows/build-apk.yaml"
   workflow_dispatch:
 
 jobs:
