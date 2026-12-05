@@ -1,0 +1,31 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code source
+        uses: actions/checkout@v4
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Installer Python et synchroniser l'environnement
+        run: uv python install 3.12 && uv sync --frozen
+
+      - name: Compiler l'APK Android avec Flet
+        run: uv run flet build apk src/habit_tracker/test_minimal.py --yes
+
+      - name: Publier l'APK en Artifact téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: habit-tracker-apk
+          path: build/apk/*.apk
