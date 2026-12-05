@@ -6,7 +6,7 @@ def main(page: ft.Page):
     # Simulation d'un format téléphone (type iPhone / Android standard)
     page.window.width = 390
     page.window.height = 844
-    page.window.resizable = False
+    page.window.resizable = True
     page.theme_mode = ft.ThemeMode.LIGHT
     page.padding = 16
 
