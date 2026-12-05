@@ -3,7 +3,7 @@ import sys
 import time
 from pathlib import Path
 
-TARGET = Path("src/habit_tracker/test_minimal.py")  # ou main.py selon votre fichier actuel
+TARGET = Path("src/habit_tracker/main.py")  # ou main.py selon votre fichier actuel
 WATCH_DIR = Path("src")
 
 
