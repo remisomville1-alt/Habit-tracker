@@ -48,5 +48,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: habit-tracker-apk
-          path: build/**/*.apk
+          path: src/habit_tracker/build/**/*.apk
           if-no-files-found: error
