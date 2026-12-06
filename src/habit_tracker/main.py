@@ -1,8 +1,11 @@
 import flet as ft
 
+from habit_tracker.db import get_habits, init_db
+from habit_tracker.habits.create_habit import create_habit
+
 
 def main(page: ft.Page):
-    page.title = "Habit Tracker"
+    page.title = "Habit Tracker2"
     # Simulation d'un format téléphone (type iPhone / Android standard)
     page.window.width = 390
     page.window.height = 844
@@ -12,11 +15,100 @@ def main(page: ft.Page):
 
     content_area = ft.Container(expand=True)
 
+    def open_add_habit_dialog():
+        name_field = ft.TextField(label="Nom de l'habitude", autofocus=True)
+        frequency_field = ft.Dropdown(
+            label="Fréquence",
+            value="daily",
+            options=[
+                ft.DropdownOption(key="daily", text="Quotidienne"),
+                ft.DropdownOption(key="weekly_count", text="Par semaine"),
+            ],
+        )
+        target_field = ft.TextField(
+            label="Nombre de fois par semaine",
+            keyboard_type=ft.KeyboardType.NUMBER,
+            visible=False,
+        )
+        error_text = ft.Text(color=ft.Colors.RED)
+
+        def on_frequency_change(_):
+            target_field.visible = frequency_field.value == "weekly_count"
+            error_text.value = ""
+            page.update()
+
+        def save_habit(_):
+            name = name_field.value or ""
+            if not name.strip():
+                error_text.value = "Le nom de l'habitude est obligatoire."
+                page.update()
+                return
+
+            frequency_type = frequency_field.value
+            target_per_week = 1
+            if frequency_type == "weekly_count":
+                try:
+                    target_per_week = int(target_field.value or "")
+                    if target_per_week <= 0:
+                        raise ValueError
+                except ValueError:
+                    error_text.value = (
+                        "Entrez un entier positif pour le nombre par semaine."
+                    )
+                    page.update()
+                    return
+
+            try:
+                create_habit(name, frequency_type or "", target_per_week)
+            except ValueError as error:
+                error_text.value = str(error)
+                page.update()
+                return
+
+            page.pop_dialog()
+            content_area.content = render_today()
+            page.update()
+
+        frequency_field.on_select = on_frequency_change
+        page.show_dialog(
+            ft.AlertDialog(
+                modal=True,
+                title=ft.Text("Ajouter une habitude"),
+                content=ft.Column(
+                    [name_field, frequency_field, target_field, error_text],
+                    tight=True,
+                ),
+                actions=[
+                    ft.TextButton("Annuler", on_click=lambda _: page.pop_dialog()),
+                    ft.FilledButton("Ajouter", on_click=save_habit),
+                ],
+            )
+        )
+
     def render_today():
+        habits = get_habits()
         return ft.Column(
             [
                 ft.Text("Aujourd'hui", size=24, weight=ft.FontWeight.BOLD),
-                ft.Text("Aucune habitude enregistrée pour le moment.", color=ft.Colors.GREY_600),
+                ft.Column(
+                    [
+                        ft.Text(
+                            f"{habit['name']} — "
+                            + (
+                                "Quotidienne"
+                                if habit["frequency_type"] == "daily"
+                                else f"{habit['target_per_week']} fois par semaine"
+                            )
+                        )
+                        for habit in habits
+                    ],
+                    spacing=8,
+                )
+                if habits
+                else ft.Text(
+                    "Aucune habitude enregistrée pour le moment.",
+                    color=ft.Colors.GREY_600,
+                ),
                 ft.Divider(),
                 ft.Text("Humeur du jour : — / 10", size=16),
                 ft.Container(expand=True),
@@ -24,6 +116,7 @@ def main(page: ft.Page):
                     "Ajouter une habitude",
                     icon=ft.Icons.ADD,
                     width=float("inf"),
+                    on_click=lambda _: open_add_habit_dialog(),
                 ),
             ],
             expand=True,
@@ -79,6 +172,7 @@ def main(page: ft.Page):
         ],
     )
 
+    init_db()
     content_area.content = render_today()
     page.add(content_area)
 
