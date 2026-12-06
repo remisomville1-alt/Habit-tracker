@@ -39,7 +39,7 @@ jobs:
             flet-android-${{ runner.os }}-
 
       - name: Compiler l'APK Android avec Flet
-        run: uv run flet build apk src -v --yes
+        run: uv run flet build apk src --artifact habit_tracker -v --yes
 
       - name: Lister les APK générés
         run: find . -name "*.apk" -print
