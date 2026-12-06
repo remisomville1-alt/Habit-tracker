@@ -39,7 +39,7 @@ jobs:
             flet-android-${{ runner.os }}-
 
       - name: Compiler l'APK Android avec Flet
-        run: uv run flet build apk src/habit_tracker -v --yes
+        run: uv run flet build apk src -v --yes
 
       - name: Lister les APK générés
         run: find . -name "*.apk" -print
@@ -48,5 +48,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: habit-tracker-apk
-          path: src/habit_tracker/build/apk/habit_tracker.apk
+          path: src/build/apk/habit_tracker.apk
           if-no-files-found: error

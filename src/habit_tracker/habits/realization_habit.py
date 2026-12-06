@@ -1,7 +1,6 @@
 
-from habit_tracker.db import get_db_connection
 from datetime import date
-
+from ..db import get_db_connection
 
 
 def realisation_of_habit(habit_id: int, realisation_date: date)->None:

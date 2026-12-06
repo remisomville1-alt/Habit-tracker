@@ -1,5 +1,5 @@
-from habit_tracker.db import get_db_connection, init_db
 from datetime import date
+from ..db import get_db_connection, init_db
 
 
 def create_habit(name: str, frequency_type: str = "daily", target_per_week: int=1) -> int:
