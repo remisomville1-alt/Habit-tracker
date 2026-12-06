@@ -2,6 +2,9 @@ import flet as ft
 from .db import get_habits, init_db
 from .habits.create_habit import create_habit
 
+from habit_tracker.db import get_habits, init_db
+from habit_tracker.habits.create_habit import create_habit
+
 
 def main(page: ft.Page):
     page.title = "Habit Tracker2"
